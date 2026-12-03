@@ -1,0 +1,43 @@
+
+name: Build RamiBox APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract Project ZIP
+        run: |
+          mkdir -p /tmp/ramibox
+          unzip -o RamiBox-Android-Source.zip -d /tmp/ramibox
+          cp -a /tmp/ramibox/. .
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build APK
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: RamiBox-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
